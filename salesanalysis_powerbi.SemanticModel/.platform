@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "salesanalysis_powerbi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4792b998-9177-4174-b948-c0fae9c93f90"
+  }
+}

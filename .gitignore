@@ -1,0 +1,9 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Personal files kept in this folder but not part of the dashboard project
+Resume/
+linkedin-banner/
+
+# Local backups
+*.pbix

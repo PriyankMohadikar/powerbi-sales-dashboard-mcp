@@ -1,0 +1,210 @@
+/// Home table for all report measures. Contains no data; its single placeholder column is hidden.
+table _Measures
+	lineageTag: cf32e978-0b7b-4a03-a48b-64c9d74000c5
+
+	/// Sum of net sales revenue (Sales (₹)) across all order statuses.
+	measure 'Total Sales' = SUM ( SalesData[Sales (₹)] )
+		formatString: ₹#,0.00
+		displayFolder: Sales
+		lineageTag: 21d0a066-7f4d-4f01-9789-91c4567ca58d
+
+	/// Sum of cost of goods sold (Cost (₹)).
+	measure 'Total Cost' = SUM ( SalesData[Cost (₹)] )
+		formatString: ₹#,0.00
+		displayFolder: Sales
+		lineageTag: 7d415f3c-0767-4f47-9406-5118efebfb8b
+
+	/// Sum of profit (Profit (₹)).
+	measure 'Total Profit' = SUM ( SalesData[Profit (₹)] )
+		formatString: ₹#,0.00
+		displayFolder: Profit
+		lineageTag: 5543289a-8bbc-4c9b-b4c0-88c56ada0e4b
+
+	/// Total Profit divided by Total Sales (weighted margin, not an average of row margins).
+	measure 'Profit Margin %' = DIVIDE ( [Total Profit], [Total Sales] )
+		formatString: 0.00%
+		displayFolder: Profit
+		lineageTag: e4c18c92-be5c-4946-b90b-7ce37dc4695e
+
+	/// Number of unique orders (distinct Order ID).
+	measure 'Total Orders' = DISTINCTCOUNT ( SalesData[Order ID] )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: 85b9e55a-ac4e-4373-8ad2-c4b0f14b5939
+
+	/// Total quantity of units sold.
+	measure 'Units Sold' = SUM ( SalesData[Quantity] )
+		formatString: #,0
+		displayFolder: Orders
+		lineageTag: b15d2f14-2104-44c3-84c5-bc96d3996e5f
+
+	/// Total Sales divided by Total Orders.
+	measure 'Average Order Value' = DIVIDE ( [Total Sales], [Total Orders] )
+		formatString: ₹#,0.00
+		displayFolder: Sales
+		lineageTag: b54dbee1-1aca-4f6b-88cd-f0b53c023ca8
+
+	/// Net sales per unit: Total Sales divided by Units Sold (after discount).
+	measure 'Average Selling Price' = DIVIDE ( [Total Sales], [Units Sold] )
+		formatString: ₹#,0.00
+		displayFolder: Sales
+		lineageTag: 21c276d6-40e2-4a09-b57f-391edfdcc405
+
+	/// Simple average of the Discount % applied per order line.
+	measure 'Average Discount %' = AVERAGE ( SalesData[Discount %] )
+		formatString: 0.00%
+		displayFolder: Sales
+		lineageTag: 3df39505-6f9b-4cf8-b69d-402a3b2a7765
+
+	/// Total Sales for the previous calendar month, based on the Date table.
+	measure 'Sales Previous Month' = CALCULATE ( [Total Sales], DATEADD ( 'Date'[Date], -1, MONTH ) )
+		formatString: ₹#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: a1057320-c135-486a-9ee3-d74dd2eaeace
+
+	/// Month-over-month change in Total Sales. Blank when either the current or previous month has no sales.
+	measure 'Sales MoM Growth %' =
+			VAR _Current = [Total Sales]
+			VAR _Previous = [Sales Previous Month]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Current ) && NOT ISBLANK ( _Previous ),
+			        DIVIDE ( _Current - _Previous, _Previous )
+			    )
+		formatString: 0.00%
+		displayFolder: Time Intelligence
+		lineageTag: ce3a1b78-3720-43d0-a726-818832b5644b
+
+	/// Total Profit for the previous calendar month, based on the Date table.
+	measure 'Profit Previous Month' = CALCULATE ( [Total Profit], DATEADD ( 'Date'[Date], -1, MONTH ) )
+		formatString: ₹#,0.00
+		displayFolder: Time Intelligence
+		lineageTag: 5001ee98-d88d-4979-a641-2941f91d84e8
+
+	/// Month-over-month change in Total Profit, divided by the absolute previous-month profit. Blank when either month has no profit value.
+	measure 'Profit MoM Growth %' =
+			VAR _Current = [Total Profit]
+			VAR _Previous = [Profit Previous Month]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Current ) && NOT ISBLANK ( _Previous ),
+			        DIVIDE ( _Current - _Previous, ABS ( _Previous ) )
+			    )
+		formatString: 0.00%
+		displayFolder: Time Intelligence
+		lineageTag: d061f7ad-a1bd-4eb0-9188-bc97f231fed6
+
+	/// Number of unique orders with Order Status = Delivered.
+	measure 'Delivered Orders' = CALCULATE ( [Total Orders], KEEPFILTERS ( SalesData[Order Status] = "Delivered" ) )
+		formatString: #,0
+		displayFolder: Order Status
+		lineageTag: a99ba454-b380-4105-9842-a695aad9826d
+
+	/// Number of unique orders with Order Status = Returned.
+	measure 'Returned Orders' = CALCULATE ( [Total Orders], KEEPFILTERS ( SalesData[Order Status] = "Returned" ) )
+		formatString: #,0
+		displayFolder: Order Status
+		lineageTag: 4a2057fa-c9ce-4d01-aeef-a2180cff3404
+
+	/// Number of unique orders with Order Status = Cancelled.
+	measure 'Cancelled Orders' = CALCULATE ( [Total Orders], KEEPFILTERS ( SalesData[Order Status] = "Cancelled" ) )
+		formatString: #,0
+		displayFolder: Order Status
+		lineageTag: 7bf7b280-921c-4f02-81c2-e7e05db54b2b
+
+	/// Delivered Orders as a share of all orders (all statuses). Shows 0% when a period has orders but none were delivered.
+	measure 'Delivery Rate %' = DIVIDE ( COALESCE ( [Delivered Orders], 0 ), [Total Orders] )
+		formatString: 0.00%
+		displayFolder: Order Status
+		lineageTag: 0325bbd8-9c0b-43fb-be92-e1f1449399f5
+
+	/// Number of distinct products sold.
+	measure 'Total Products' = DISTINCTCOUNT ( SalesData[Product] )
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: b17e716e-9cdd-4bc1-a5a0-d6a2e2266950
+
+	/// Number of distinct customer segments. Not a customer count: the dataset has no unique customer ID.
+	measure 'Total Customer Segments' = DISTINCTCOUNT ( SalesData[Customer Segment] )
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: 3c6bd095-59e3-4233-a352-68f84701f50b
+
+	/// Number of distinct sales representatives.
+	measure 'Total Sales Representatives' = DISTINCTCOUNT ( SalesData[Sales Representative] )
+		formatString: #,0
+		displayFolder: Counts
+		lineageTag: 6de9b60f-11c3-4c4a-ab34-01a8398f282d
+
+	/// Sales (₹) excluding Cancelled and Returned orders: revenue actually kept (Delivered + Shipped).
+	measure 'Net Sales' = CALCULATE ( [Total Sales], KEEPFILTERS ( NOT SalesData[Order Status] IN { "Cancelled", "Returned" } ) )
+		formatString: ₹#,0.00
+		displayFolder: Net
+		lineageTag: 5132db11-7752-4a90-b651-8f2adfc8ebf6
+
+	/// Profit (₹) excluding Cancelled and Returned orders.
+	measure 'Net Profit' = CALCULATE ( [Total Profit], KEEPFILTERS ( NOT SalesData[Order Status] IN { "Cancelled", "Returned" } ) )
+		formatString: ₹#,0.00
+		displayFolder: Net
+		lineageTag: 69d7e0ef-a3ba-46b6-940f-b5eab047b80b
+
+	/// Net Profit divided by Net Sales (weighted margin on kept orders).
+	measure 'Net Profit Margin %' = DIVIDE ( [Net Profit], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Net
+		lineageTag: fc4c9ca2-fdb9-4b1e-aae2-37a89273d325
+
+	/// Number of unique orders that were not Cancelled or Returned (Delivered + Shipped).
+	measure 'Net Orders' = CALCULATE ( [Total Orders], KEEPFILTERS ( NOT SalesData[Order Status] IN { "Cancelled", "Returned" } ) )
+		formatString: #,0
+		displayFolder: Net
+		lineageTag: 27a22137-8c90-4e90-b976-90712e699c06
+
+	/// Net Sales divided by Net Orders.
+	measure 'Net Average Order Value' = DIVIDE ( [Net Sales], [Net Orders] )
+		formatString: ₹#,0
+		displayFolder: Net
+		lineageTag: 72576cd9-75d4-4685-8997-fa3ac1363d2a
+
+	/// Booked sales (₹) lost to Cancelled and Returned orders.
+	measure 'Lost Sales' = CALCULATE ( [Total Sales], KEEPFILTERS ( SalesData[Order Status] IN { "Cancelled", "Returned" } ) )
+		formatString: ₹#,0.00
+		displayFolder: Order Status
+		lineageTag: 21d716b6-c963-4a7d-a5bd-2003f4b05fee
+
+	/// Lost Sales as a share of gross booked sales (Total Sales).
+	measure 'Lost Sales %' = DIVIDE ( [Lost Sales], [Total Sales] )
+		formatString: 0.0%
+		displayFolder: Order Status
+		lineageTag: 73cb9ed9-7deb-4a34-9861-c9240cb2f80d
+
+	/// Number of unique orders with Order Status = Shipped (in transit).
+	measure 'Shipped Orders' = CALCULATE ( [Total Orders], KEEPFILTERS ( SalesData[Order Status] = "Shipped" ) )
+		formatString: #,0
+		displayFolder: Order Status
+		lineageTag: 061163cf-3527-454d-a425-27baf601fc00
+
+	/// Cancelled Orders as a share of all orders. Shows 0% when a period has orders but none were cancelled.
+	measure 'Cancellation Rate %' = DIVIDE ( COALESCE ( [Cancelled Orders], 0 ), [Total Orders] )
+		formatString: 0.0%
+		displayFolder: Order Status
+		lineageTag: 6fd510c2-887a-45d1-98b4-c2c908c1812e
+
+	/// Returned Orders as a share of all orders. Shows 0% when a period has orders but none were returned.
+	measure 'Return Rate %' = DIVIDE ( COALESCE ( [Returned Orders], 0 ), [Total Orders] )
+		formatString: 0.0%
+		displayFolder: Order Status
+		lineageTag: 343f258d-1d09-4b65-91c6-164816072d29
+
+	/// Placeholder column required for the measure table. Hidden.
+	column Value
+		isHidden
+		lineageTag: ad5ce3a1-c1f1-4ba7-9cb5-046c4bc719c4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = { BLANK () }
+

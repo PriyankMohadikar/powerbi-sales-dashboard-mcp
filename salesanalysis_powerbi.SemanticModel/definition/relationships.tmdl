@@ -1,0 +1,4 @@
+relationship 'SalesData_Order Date_Date_Date'
+	fromColumn: SalesData.'Order Date'
+	toColumn: Date.Date
+

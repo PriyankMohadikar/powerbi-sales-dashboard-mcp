@@ -1,0 +1,265 @@
+/// Fact table: one row per sales order (50 orders, Jan to Nov 2025), loaded from the SalesData sheet of PowerBI_Sales_Dashboard_Test_Data.xlsx.
+table SalesData
+	lineageTag: 6fb6c894-625e-4c83-93ef-562574e30db2
+
+	/// Unique order identifier (e.g. ORD-1001). One row per order.
+	column 'Order ID'
+		dataType: string
+		displayFolder: Order
+		lineageTag: ab42191b-b8c0-4052-a4cc-3050d8552442
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order date, converted in Power Query from an Excel serial number. Joins to Date[Date]; use the Date table for slicing.
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		displayFolder: Order
+		lineageTag: 732176d4-abe5-4697-9a02-1536417f26d8
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order year as supplied in the source file. Hidden in favour of Date[Year].
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Order
+		lineageTag: 4dd9fa4f-83dc-4f76-9220-cf9a63bbfbbc
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order month name as supplied in the source file. Hidden in favour of Date[Month Name].
+	column Month
+		dataType: string
+		isHidden
+		displayFolder: Order
+		lineageTag: 0e0b3e65-9544-4a13-90ba-20464d958add
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order month number (1-12) as supplied in the source file. Hidden in favour of Date[Month Number].
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Order
+		lineageTag: 0f274097-8e8b-42bd-97f2-718e734ff2f9
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sales region of the order (e.g. West).
+	column Region
+		dataType: string
+		displayFolder: Geography
+		lineageTag: f0466b7e-766c-4d82-a4dc-4e91bad31f75
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	/// City or state where the order was placed.
+	column State/City
+		dataType: string
+		displayFolder: Geography
+		lineageTag: c1c6adcd-2eb1-46ce-a5e4-ba76c62a06ed
+		summarizeBy: none
+		sourceColumn: State/City
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer segment (e.g. Consumer, Small Business). The dataset has no unique customer ID.
+	column 'Customer Segment'
+		dataType: string
+		displayFolder: Customer
+		lineageTag: 80ef66be-03bd-48e7-a9c8-ba3762757c20
+		summarizeBy: none
+		sourceColumn: Customer Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sales representative responsible for the order.
+	column 'Sales Representative'
+		dataType: string
+		displayFolder: Sales Team
+		lineageTag: b67cf714-886e-4691-803a-beae832022f5
+		summarizeBy: none
+		sourceColumn: Sales Representative
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Channel through which the order was placed (e.g. Online, Distributor).
+	column 'Sales Channel'
+		dataType: string
+		displayFolder: Order
+		lineageTag: 3b41935c-e05c-4a80-9b11-d9403be3b188
+		summarizeBy: none
+		sourceColumn: Sales Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Top-level product category (e.g. Electronics, Sports).
+	column Category
+		dataType: string
+		displayFolder: Product
+		lineageTag: ddd11f2e-b35c-4e69-b258-ca186bab63e3
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product subcategory within Category.
+	column Subcategory
+		dataType: string
+		displayFolder: Product
+		lineageTag: f3194f2c-3861-4509-b06b-9bb08a8e1347
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product name.
+	column Product
+		dataType: string
+		displayFolder: Product
+		lineageTag: f9e28fcf-c4d6-4462-af12-abd510b34da6
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of units sold on the order line.
+	column Quantity
+		dataType: int64
+		formatString: #,0
+		displayFolder: Amounts
+		lineageTag: f4b7f27a-afd3-460e-903a-5b2f48134223
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// List price per unit in Indian Rupees, before discount. Not additive; use the Average Selling Price measure.
+	column 'Unit Price (₹)'
+		dataType: double
+		formatString: ₹#,0.00
+		displayFolder: Rates
+		lineageTag: 60fe2ab9-e225-40c0-9ef1-c9457329994d
+		summarizeBy: none
+		sourceColumn: Unit Price (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Discount applied to the order line, stored as a fraction (0.12 = 12%). Not additive; use the Average Discount % measure.
+	column 'Discount %'
+		dataType: double
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: b59e72a1-4cd8-4793-9290-31701ea78943
+		summarizeBy: none
+		sourceColumn: Discount %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Net sales revenue for the order line in Indian Rupees, after discount (Quantity x Unit Price x (1 - Discount %)).
+	column 'Sales (₹)'
+		dataType: double
+		formatString: ₹#,0.00
+		displayFolder: Amounts
+		lineageTag: ed595bed-32ad-4871-86a9-446c33bc2a29
+		summarizeBy: sum
+		sourceColumn: Sales (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Cost of goods sold for the order line in Indian Rupees.
+	column 'Cost (₹)'
+		dataType: double
+		formatString: ₹#,0.00
+		displayFolder: Amounts
+		lineageTag: 4ef972c8-0528-4dac-b490-9df1103c48ca
+		summarizeBy: sum
+		sourceColumn: Cost (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Profit for the order line in Indian Rupees (Sales - Cost).
+	column 'Profit (₹)'
+		dataType: double
+		formatString: ₹#,0.00
+		displayFolder: Amounts
+		lineageTag: 613c121b-4c9e-4a48-96c0-cc6f761be12b
+		summarizeBy: sum
+		sourceColumn: Profit (₹)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Row-level profit margin (Profit / Sales), stored as a fraction. Not additive; use the Profit Margin % measure.
+	column 'Profit Margin %'
+		dataType: double
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: 49115b87-dfe4-4668-b3f9-2c43a339a16f
+		summarizeBy: none
+		sourceColumn: Profit Margin %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Payment method used for the order (e.g. UPI, Debit Card).
+	column 'Payment Method'
+		dataType: string
+		displayFolder: Order
+		lineageTag: f695aafb-0dfb-48be-ab98-e2a987d15877
+		summarizeBy: none
+		sourceColumn: Payment Method
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fulfilment status of the order: Delivered, Shipped, Returned or Cancelled.
+	column 'Order Status'
+		dataType: string
+		displayFolder: Order
+		lineageTag: 1e18e2f6-2601-4021-b6b8-684e154f289d
+		summarizeBy: none
+		sourceColumn: Order Status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SalesData = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\Priyank\Downloads\PowerBI_Sales_Dashboard_Test_Data.xlsx"), null, true),
+				    SalesData_Sheet = Source{[Item="SalesData",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(SalesData_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Order Date", Int64.Type}, {"Year", Int64.Type}, {"Month", type text}, {"Month Number", Int64.Type}, {"Region", type text}, {"State/City", type text}, {"Customer Segment", type text}, {"Sales Representative", type text}, {"Sales Channel", type text}, {"Category", type text}, {"Subcategory", type text}, {"Product", type text}, {"Quantity", Int64.Type}, {"Unit Price (₹)", type number}, {"Discount %", type number}, {"Sales (₹)", type number}, {"Cost (₹)", type number}, {"Profit (₹)", type number}, {"Profit Margin %", type number}, {"Payment Method", type text}, {"Order Status", type text}}),
+				    #"Order Date Serial To Date" = Table.TransformColumns(#"Changed Type", {{"Order Date", each if _ = null then null else Date.AddDays(#date(1899, 12, 30), _), type date}})
+				in
+				    #"Order Date Serial To Date"
+
+	annotation PBI_ResultType = Table
+

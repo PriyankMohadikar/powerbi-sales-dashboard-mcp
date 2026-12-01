@@ -1,0 +1,81 @@
+/// Calendar table covering every day of each year in the SalesData transaction range. Marked as the model's official date table.
+table Date
+	lineageTag: 5c35b168-73b5-4d93-8b13-31f576b6cb86
+	dataCategory: Time
+
+	/// Calendar date (one row per day). Primary key of the Date table; joins to SalesData[Order Date].
+	column Date
+		isUnique
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 7f8f7ee2-fc05-46c1-91f4-ea710b9a312e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	/// Calendar year, e.g. 2025.
+	column Year
+		formatString: 0
+		lineageTag: 4a8845bc-2c7f-434c-a4d7-f1b8917ab4d9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	/// Calendar quarter label, Q1 to Q4.
+	column Quarter
+		lineageTag: 9229be65-8306-47e8-a88a-d1c0857e43e0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	/// Month of year as a number, 1 (Jan) to 12 (Dec). Sort key for Month Name.
+	column 'Month Number'
+		formatString: 0
+		lineageTag: faec1af4-128b-4abb-8812-c40ab1eeed53
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+	/// Short month name (Jan to Dec). Sorted by Month Number.
+	column 'Month Name'
+		lineageTag: 892a020f-e443-4967-8224-15dc961d42fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month Number'
+
+	/// Month and year label, e.g. Oct 2025. Sorted chronologically by YearMonthSort.
+	column Year-Month
+		lineageTag: 8cb363a3-795e-44ee-9950-ef3e7b8aa04d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+		sortByColumn: YearMonthSort
+
+	/// Numeric sort key for Year-Month (Year * 100 + Month Number), e.g. 202510.
+	column YearMonthSort
+		isHidden
+		formatString: 0
+		lineageTag: 897817b7-3b0f-4b68-9c06-99dc8aa6f42a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonthSort]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR _MinDate = MIN ( SalesData[Order Date] )
+				VAR _MaxDate = MAX ( SalesData[Order Date] )
+				VAR _Calendar =
+				    CALENDAR ( DATE ( YEAR ( _MinDate ), 1, 1 ), DATE ( YEAR ( _MaxDate ), 12, 31 ) )
+				RETURN
+				    ADDCOLUMNS (
+				        _Calendar,
+				        "Year", YEAR ( [Date] ),
+				        "Quarter", "Q" & QUARTER ( [Date] ),
+				        "Month Number", MONTH ( [Date] ),
+				        "Month Name", FORMAT ( [Date], "mmm" ),
+				        "Year-Month", FORMAT ( [Date], "mmm yyyy" ),
+				        "YearMonthSort", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				    )
+
